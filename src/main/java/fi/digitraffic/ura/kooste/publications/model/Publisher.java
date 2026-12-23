@@ -25,7 +25,7 @@ public class Publisher {
         new S3Publisher("URA", KOOSTE_EXPORT_PATTERN, S3_UTTU_INPUT_PREFIX, PublisherFormat.NETEX, true),
         new DownloadPublisher("PETI", PETI_NETEX_ALL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.NETEX, "kooste.tasks.download.url.peti.all", "all", "PETI-NeTEx-all-{timestamp}.zip", true, NETEX_ARCHIVE_FILENAME),
         new DownloadPublisher("PETI", PETI_NETEX_RAIL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.NETEX, "kooste.tasks.download.url.peti.rail", "rail", "PETI-NeTEx-rail-{timestamp}.zip", true, NETEX_ARCHIVE_FILENAME),
-        new DownloadPublisher("PETI", PETI_GEOJSON_ALL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.GEOJSON, "kooste.tasks.download.url.peti.geojson", "geojson", "PETI-GeoJSON-all-{timestamp}.zip", false, GEOJSON_ARCHIVE_FILENAME),
+        new DownloadPublisher("PETI", PETI_GEOJSON_ALL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.GEOJSON, "kooste.tasks.download.url.peti.geojson", "all", "PETI-GeoJSON-all-{timestamp}.zip", false, GEOJSON_ARCHIVE_FILENAME),
         new S3Publisher("PETI", PETI_GTFS_ALL_EXPORT_PATTERN, S3_VACO_INPUT_PREFIX, PublisherFormat.GTFS, false)
     );
 

@@ -102,13 +102,31 @@ class PublicationsServiceTests {
         try {
             URI uri = URI.create("http://localhost:" + server.getAddress().getPort() + "/file");
             assertAll(
-                assertUpload(uri, "kooste.tasks.download.url.peti.geojson", "stops.geojson", "geojson", "inbound/peti/PETI-GeoJSON-all-"),
+                assertUpload(uri, "kooste.tasks.download.url.peti.geojson", "stops.geojson", "all", "inbound/peti/PETI-GeoJSON-all-"),
                 assertUpload(uri, "kooste.tasks.download.url.peti.all", "stops.xml", "all", "inbound/peti/PETI-NeTEx-all-"),
                 assertUpload(uri, "kooste.tasks.download.url.peti.rail", "stops.xml", "rail", "inbound/peti/PETI-NeTEx-rail-")
             );
         } finally {
             server.stop(0);
         }
+    }
+
+    /**
+     * The public object name is codespace, export type and format display name. The GeoJSON file
+     * must be published as PETI-all-GeoJSON.zip, like PETI-all-NeTEx.zip and PETI-all-GTFS.zip.
+     */
+    @Test
+    void publishesTheGeoJsonFileAsPetiAllGeoJson() {
+        Publisher.DownloadPublisher publisher = Publisher.PUBLISHERS.stream()
+            .filter(Publisher.DownloadPublisher.class::isInstance)
+            .map(Publisher.DownloadPublisher.class::cast)
+            .filter(p -> p.urlProperty().equals("kooste.tasks.download.url.peti.geojson"))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("No GeoJSON download publisher"));
+
+        assertThat(
+            publisher.name() + "-" + publisher.exportType() + "-" + publisher.format().displayName + ".zip",
+            equalTo("PETI-all-GeoJSON.zip"));
     }
 
     private Executable assertUpload(URI uri, String urlProperty, String expectedEntry, String expectedLabel, String expectedKeyPrefix) {
@@ -157,7 +175,7 @@ class PublicationsServiceTests {
             assertMetricsTarget(true, "URA", "all"),
             assertMetricsTarget(true, "PETI", "all"),
             assertMetricsTarget(true, "PETI", "rail"),
-            assertMetricsTarget(true, "PETI", "geojson"),
+            assertMetricsTarget(false, "PETI", "geojson"),
             assertMetricsTarget(false, "URA", "SomeOperator"),
             assertMetricsTarget(false, "PETI", "UNSPECIFIED")
         );

@@ -61,7 +61,7 @@ public class PublicationsService {
     private static final String UNSPECIFIED_LABEL = "UNSPECIFIED";
 
     /** Labels of the exports tracked for size/freshness metrics - see isMetricsTarget(). */
-    private static final Set<String> METRICS_TARGET_LABELS = Set.of("all", "rail", "geojson");
+    private static final Set<String> METRICS_TARGET_LABELS = Set.of("all", "rail");
 
     private final AtomicReference<List<Publication>> publications = new AtomicReference<>(List.of());
 
@@ -194,8 +194,9 @@ public class PublicationsService {
     }
 
     /**
-     * Only the well-known combos (URA-all, PETI-all, PETI-rail, PETI-geojson) map to the 4 alarm dimension
-     * combinations tracked in digitraffic-tis-editors-infra - other labels (e.g. per-operator
+     * Only the well-known labels (all, rail) map to the alarm dimension
+     * combinations tracked in digitraffic-tis-editors-infra. The format dimension keeps the
+     * "all" exports of NeTEx, GTFS and GeoJSON apart. Other labels (e.g. per-operator
      * URA exports) are intentionally excluded to avoid unbounded custom metric dimensions.
      */
     protected static boolean isMetricsTarget(Publication publication) {
