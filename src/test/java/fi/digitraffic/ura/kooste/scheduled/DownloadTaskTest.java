@@ -43,7 +43,6 @@ class DownloadTaskTest {
         when(authoritiesDownloadService.fetchAuthoritiesXml()).thenReturn("<authorities/>".getBytes());
         task = new DownloadTask(publicationsService, authoritiesDownloadService);
         task.enabled = true;
-        task.retryDelayMillis = 0;
     }
 
     @AfterEach
@@ -68,15 +67,14 @@ class DownloadTaskTest {
     }
 
     @Test
-    void failingGeoJsonPublisherDoesNotStopOrRepeatTheNetexPublishers() {
+    void failingGeoJsonPublisherDoesNotStopTheNetexPublishers() {
         Publisher.DownloadPublisher geojson = publisher(GEOJSON_URL_PROPERTY);
         doThrow(new RuntimeException("boom")).when(publicationsService).downloadResource(eq(geojson), any());
 
         task.download();
 
-        // the first attempt and three retries
-        verify(publicationsService, times(4)).downloadResource(eq(geojson), any());
-        // each NeTEx publisher runs once, with the authorities
+        // a plain instance has no fault tolerance interceptor, so there is one attempt per publisher
+        verify(publicationsService, times(1)).downloadResource(eq(geojson), any());
         verify(publicationsService, times(1)).downloadResource(eq(publisher("kooste.tasks.download.url.peti.all")), any());
         verify(publicationsService, times(1)).downloadResource(eq(publisher("kooste.tasks.download.url.peti.rail")), any());
     }
@@ -88,19 +86,9 @@ class DownloadTaskTest {
 
         task.download();
 
-        verify(publicationsService, times(4)).downloadResource(eq(all), any());
+        verify(publicationsService, times(1)).downloadResource(eq(all), any());
         verify(publicationsService, times(1)).downloadResource(eq(publisher(GEOJSON_URL_PROPERTY)), any());
         verify(publicationsService, times(1)).downloadResource(eq(publisher("kooste.tasks.download.url.peti.rail")), any());
-    }
-
-    @Test
-    void succeedsOnARetry() {
-        Publisher.DownloadPublisher geojson = publisher(GEOJSON_URL_PROPERTY);
-        doThrow(new RuntimeException("boom")).doNothing().when(publicationsService).downloadResource(eq(geojson), any());
-
-        task.download();
-
-        verify(publicationsService, times(2)).downloadResource(eq(geojson), any());
     }
 
     @Test

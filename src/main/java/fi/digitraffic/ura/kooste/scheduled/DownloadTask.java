@@ -6,6 +6,7 @@ import fi.digitraffic.ura.kooste.vaco.AuthoritiesDownloadService;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.faulttolerance.Retry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,17 +16,12 @@ import java.util.Map;
 @ApplicationScoped
 public class DownloadTask {
     private static final Logger logger = LoggerFactory.getLogger(DownloadTask.class);
-    private static final int MAX_RETRIES = 3;
-    private static final long RETRY_DELAY_MILLIS = 10_000L;
 
     private final PublicationsService publicationsService;
     private final AuthoritiesDownloadService authoritiesDownloadService;
 
     @ConfigProperty(name = "kooste.tasks.download.enabled", defaultValue = "true")
     boolean enabled;
-
-    /** Pause between two attempts to download the same resource. */
-    long retryDelayMillis = RETRY_DELAY_MILLIS;
 
     public DownloadTask(PublicationsService publicationsService, AuthoritiesDownloadService authoritiesDownloadService) {
         this.publicationsService = publicationsService;
@@ -52,38 +48,22 @@ public class DownloadTask {
         Publisher.PUBLISHERS.forEach(publisher -> {
             if (publisher instanceof Publisher.DownloadPublisher downloadPublisher) {
                 Map<String, byte[]> entries = downloadPublisher.includeAuthorities() ? extraZipEntries : null;
-                downloadWithRetries(downloadPublisher, entries);
+                try {
+                    downloadPublisher(downloadPublisher, entries);
+                } catch (Exception e) {
+                    logger.error("Giving up downloading {} {} after all retries", downloadPublisher.name(), downloadPublisher.exportType(), e);
+                }
             }
         });
     }
 
-    private void downloadWithRetries(Publisher.DownloadPublisher publisher, Map<String, byte[]> entries) {
-        for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-            try {
-                logger.info("Attempting to download url {}", publisher.getURI());
-                publicationsService.downloadResource(publisher, entries);
-                return;
-            } catch (Exception e) {
-                if (attempt == MAX_RETRIES) {
-                    logger.error("Giving up downloading {} {} after {} attempts", publisher.name(), publisher.exportType(), attempt + 1, e);
-                    return;
-                }
-                logger.warn("Download of {} {} failed on attempt {}. Retrying.", publisher.name(), publisher.exportType(), attempt + 1, e);
-                if (!pause()) {
-                    return;
-                }
-            }
-        }
-    }
-
-    /** @return false if {@code Thread.sleep} throws {@code InterruptedException} */
-    private boolean pause() {
-        try {
-            Thread.sleep(retryDelayMillis);
-            return true;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
-        }
+    /**
+     * Downloads one publisher. The method is not private, so that the fault tolerance interceptor
+     * also applies when {@code download()} calls it.
+     */
+    @Retry(maxRetries = 3, delay = 10_000L)
+    void downloadPublisher(Publisher.DownloadPublisher publisher, Map<String, byte[]> entries) {
+        logger.info("Attempting to download url {}", publisher.getURI());
+        publicationsService.downloadResource(publisher, entries);
     }
 }
