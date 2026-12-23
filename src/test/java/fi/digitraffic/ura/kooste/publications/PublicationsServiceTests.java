@@ -112,8 +112,8 @@ class PublicationsServiceTests {
     }
 
     /**
-     * The public object name is codespace, export type and format display name. The GeoJSON file
-     * must be published as PETI-all-GeoJSON.zip, like PETI-all-NeTEx.zip and PETI-all-GTFS.zip.
+     * The public object name is codespace, export type and format display name. Kooste must publish
+     * the GeoJSON file as PETI-all-GeoJSON.zip, like PETI-all-NeTEx.zip and PETI-all-GTFS.zip.
      */
     @Test
     void publishesTheGeoJsonFileAsPetiAllGeoJson() {

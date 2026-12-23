@@ -76,7 +76,7 @@ public class DownloadTask {
         }
     }
 
-    /** @return false when the thread was interrupted */
+    /** @return false if {@code Thread.sleep} throws {@code InterruptedException} */
     private boolean pause() {
         try {
             Thread.sleep(retryDelayMillis);
