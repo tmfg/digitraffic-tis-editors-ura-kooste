@@ -61,7 +61,8 @@ public class VacoTask {
             "kooste.tasks.vaco.download.url.gtfs",
             "all",
             "PETI-GTFS-all-{timestamp}.zip",
-            false);
+            false,
+            Publisher.NETEX_ARCHIVE_FILENAME);
 
     private final PublicationsService publicationsService;
     private final String koosteEnvironment;
