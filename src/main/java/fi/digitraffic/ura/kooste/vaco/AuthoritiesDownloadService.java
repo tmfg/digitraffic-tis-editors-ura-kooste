@@ -17,6 +17,12 @@ public class AuthoritiesDownloadService {
 
     private static final String AUTHORITIES_PATH = "/api/exports/netex/authorities";
 
+    /**
+     * Written in every log line of a failed fetch. A CloudWatch alarm in the infrastructure matches this exact text,
+     * so do not change or remove it.
+     */
+    static final String FETCH_FAILED_MARKER = "[AUTHORITIES_FETCH_FAILED]";
+
     private final URI vacoBaseUri;
     private final Tokens tokens;
 
@@ -38,13 +44,14 @@ public class AuthoritiesDownloadService {
             Map<String, String> headers = getHeaders();
             byte[] response = KoosteHttpClient.get(uri, headers);
             if (response.length == 0) {
-                logger.warn("VACO returned empty authorities response");
+                logger.warn("{} VACO returned empty authorities response", FETCH_FAILED_MARKER);
                 return null;
             }
             logger.info("Downloaded authorities.xml ({} bytes)", response.length);
             return response;
         } catch (Exception e) {
-            logger.warn("Failed to download authorities.xml from VACO, PETI NeTEx zip will be published without it", e);
+            logger.warn("{} Failed to download authorities.xml from VACO, PETI NeTEx zip will be published without it",
+                FETCH_FAILED_MARKER, e);
             return null;
         }
     }
