@@ -10,7 +10,9 @@ updates:
       semver-major-days: 14 # Wait 14 days for major version bumps
   # keep used GitHub Actions up to date
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "monthly"
     cooldown:

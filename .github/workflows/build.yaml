@@ -9,8 +9,8 @@ on:
     types: [opened, synchronize, reopened]
 
 permissions:
-  checks: write  # required by scacap/action-surefire-report
-  contents: read  # required by scacap/action-surefire-report
+  checks: write  # required by the surefire report action
+  contents: read  # required by the surefire report action
 
 jobs:
   verify:
@@ -33,4 +33,4 @@ jobs:
 
       - name: Publish test report
         if: always()
-        uses: scacap/action-surefire-report@fa13579fdd93ed8fc7e717a25eceedcfcbc39dda # v1.10.0
+        uses: ScalableCapital/action-surefire-report@4004a71652495d6ed111f5b717c2cf9aa0f37627 # v2.0.5
