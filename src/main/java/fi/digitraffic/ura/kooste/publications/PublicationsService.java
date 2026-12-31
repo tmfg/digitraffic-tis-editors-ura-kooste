@@ -48,7 +48,6 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-import static fi.digitraffic.ura.kooste.publications.model.Publisher.NETEX_ARCHIVE_FILENAME;
 
 @ApplicationScoped
 public class PublicationsService {
@@ -195,8 +194,9 @@ public class PublicationsService {
     }
 
     /**
-     * Only the well-known combos (URA-all, PETI-all, PETI-rail) map to the 4 alarm dimension
-     * combinations tracked in digitraffic-tis-editors-infra - other labels (e.g. per-operator
+     * Only the well-known labels (all, rail) map to the alarm dimension
+     * combinations tracked in digitraffic-tis-editors-infra. The format dimension keeps the
+     * "all" exports of NeTEx, GTFS and GeoJSON apart. Other labels (e.g. per-operator
      * URA exports) are intentionally excluded to avoid unbounded custom metric dimensions.
      */
     protected static boolean isMetricsTarget(Publication publication) {
@@ -407,7 +407,7 @@ public class PublicationsService {
         try {
             file =  File.createTempFile(TEMP_FILE_PREFIX, ".zip");
             if (archive) {
-                KoosteHttpClient.get(uri, file, NETEX_ARCHIVE_FILENAME, extraZipEntries);
+                KoosteHttpClient.get(uri, file, publisher.archiveEntryName(), extraZipEntries);
             } else {
                 KoosteHttpClient.get(uri, file, headers);
             }

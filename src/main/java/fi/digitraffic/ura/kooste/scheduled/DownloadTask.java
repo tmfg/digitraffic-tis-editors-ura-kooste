@@ -30,7 +30,6 @@ public class DownloadTask {
 
     @Scheduled(cron="${kooste.tasks.download.schedule1}", timeZone = "Europe/Helsinki")
     @Scheduled(cron="${kooste.tasks.download.schedule2}", timeZone = "Europe/Helsinki")
-    @Retry(maxRetries = 3, delay = 10_000L)
     void download() {
         if (!enabled) {
             logger.info("Download task is disabled. Skipping execution.");
@@ -45,12 +44,26 @@ public class DownloadTask {
             : null;
 
         // Iterate through publishers and attempt to download resources. If authorities.xml was successfully fetched, it will be included in the download for publishers that require it.
+        // Each publisher has its own retries, so a failing publisher neither stops nor repeats the others.
         Publisher.PUBLISHERS.forEach(publisher -> {
             if (publisher instanceof Publisher.DownloadPublisher downloadPublisher) {
-                logger.info("Attempting to download url {}", downloadPublisher.getURI());
                 Map<String, byte[]> entries = downloadPublisher.includeAuthorities() ? extraZipEntries : null;
-                publicationsService.downloadResource(downloadPublisher, entries);
+                try {
+                    downloadPublisher(downloadPublisher, entries);
+                } catch (Exception e) {
+                    logger.error("Giving up downloading {} {} after all retries", downloadPublisher.name(), downloadPublisher.exportType(), e);
+                }
             }
         });
+    }
+
+    /**
+     * Downloads one publisher. The method is not private, so that the fault tolerance interceptor
+     * also applies when {@code download()} calls it.
+     */
+    @Retry(maxRetries = 3, delay = 10_000L)
+    void downloadPublisher(Publisher.DownloadPublisher publisher, Map<String, byte[]> entries) {
+        logger.info("Attempting to download url {}", publisher.getURI());
+        publicationsService.downloadResource(publisher, entries);
     }
 }

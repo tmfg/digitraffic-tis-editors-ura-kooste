@@ -12,23 +12,27 @@ public class Publisher {
     private static final Pattern PETI_GTFS_ALL_EXPORT_PATTERN = Pattern.compile("^(?<codespace>(PETI))-GTFS-all-(?<timestamp>\\d{14})\\.zip$");
     private static final Pattern PETI_NETEX_ALL_PATTERN = Pattern.compile("^(?<codespace>(PETI))-NeTEx-all-(?<timestamp>\\d{14})\\.zip$");
     private static final Pattern PETI_NETEX_RAIL_PATTERN = Pattern.compile("^(?<codespace>(PETI))-NeTEx-rail-(?<timestamp>\\d{14})\\.zip$");
+    private static final Pattern PETI_GEOJSON_ALL_PATTERN = Pattern.compile("^(?<codespace>(PETI))-GeoJSON-all-(?<timestamp>\\d{14})\\.zip$");
 
     private static final String S3_VACO_INPUT_PREFIX = "inbound/vaco/";
     private static final String S3_PETI_INPUT_PREFIX = "inbound/peti/";
     private static final String S3_UTTU_INPUT_PREFIX = "inbound/uttu/";
 
     public static final String NETEX_ARCHIVE_FILENAME = "stops.xml";
+    public static final String GEOJSON_ARCHIVE_FILENAME = "stops.geojson";
 
     public final static List<IPublisher> PUBLISHERS = List.of(
         new S3Publisher("URA", KOOSTE_EXPORT_PATTERN, S3_UTTU_INPUT_PREFIX, PublisherFormat.NETEX, true),
-        new DownloadPublisher("PETI", PETI_NETEX_ALL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.NETEX, "kooste.tasks.download.url.peti.all", "all", "PETI-NeTEx-all-{timestamp}.zip", true),
-        new DownloadPublisher("PETI", PETI_NETEX_RAIL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.NETEX, "kooste.tasks.download.url.peti.rail", "rail", "PETI-NeTEx-rail-{timestamp}.zip", true),
+        new DownloadPublisher("PETI", PETI_NETEX_ALL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.NETEX, "kooste.tasks.download.url.peti.all", "all", "PETI-NeTEx-all-{timestamp}.zip", true, NETEX_ARCHIVE_FILENAME),
+        new DownloadPublisher("PETI", PETI_NETEX_RAIL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.NETEX, "kooste.tasks.download.url.peti.rail", "rail", "PETI-NeTEx-rail-{timestamp}.zip", true, NETEX_ARCHIVE_FILENAME),
+        new DownloadPublisher("PETI", PETI_GEOJSON_ALL_PATTERN, S3_PETI_INPUT_PREFIX, PublisherFormat.GEOJSON, "kooste.tasks.download.url.peti.geojson", "all", "PETI-GeoJSON-all-{timestamp}.zip", false, GEOJSON_ARCHIVE_FILENAME),
         new S3Publisher("PETI", PETI_GTFS_ALL_EXPORT_PATTERN, S3_VACO_INPUT_PREFIX, PublisherFormat.GTFS, false)
     );
 
     public enum PublisherFormat {
         NETEX("NeTEx"),
-        GTFS("GTFS");
+        GTFS("GTFS"),
+        GEOJSON("GeoJSON");
 
         public final String displayName;
 
@@ -55,7 +59,7 @@ public class Publisher {
 
     public record DownloadPublisher(String name, Pattern exportPattern, String inputPrefix,
                                     PublisherFormat format, String urlProperty, String exportType, String exportTemplate,
-                                    boolean includeAuthorities) implements IPublisher {
+                                    boolean includeAuthorities, String archiveEntryName) implements IPublisher {
 
         @Override
         public boolean mergeContents() {

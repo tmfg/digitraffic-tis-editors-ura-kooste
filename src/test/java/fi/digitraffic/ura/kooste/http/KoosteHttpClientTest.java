@@ -83,6 +83,16 @@ class KoosteHttpClientTest {
     }
 
     @Test
+    void createsZipWithGeoJsonEntryName(@TempDir File tempDir) throws Exception {
+        File destination = new File(tempDir, "output.zip");
+
+        KoosteHttpClient.get(baseUri.resolve("/stops"), destination, "stops.geojson", null);
+
+        assertThat(zipEntryNames(destination), is(equalTo(List.of("stops.geojson"))));
+        assertThat(zipEntryContent(destination, "stops.geojson"), is(equalTo("<stops>test</stops>")));
+    }
+
+    @Test
     void throwsOnHttpError(@TempDir File tempDir) {
         File destination = new File(tempDir, "output.zip");
 
